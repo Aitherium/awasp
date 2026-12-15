@@ -1,0 +1,31 @@
+# awasp
+
+> Stream a multi-gigabyte model onto a device that cannot hold it all at once.
+
+Getting weights into a browser is a PEAK MEMORY problem wearing a download's clothes. Every loader materialises a whole tensor before it uploads it, so the largest tensor -- not the model -- decides which devices can run it, and the device finds out only after it has spent the bytes. The limits are knowable first: the GPU adapter publishes them, and a side-car manifest can publish the largest tensor a file contains.
+
+## Install
+
+```
+git clone https://github.com/Aitherium/awasp
+```
+
+## Use it in 30 seconds
+
+Stream one GGUF from any Range+CORS URL into a bounded buffer, resumable from the device's own cache.
+
+## Composes with
+
+- [awbonsai](https://aitherium.github.io/awbonsai/) — Run a real model in the visitor's own browser — no server round trip, no upload.
+- [awrtifact](https://aitherium.github.io/awrtifact/) — Deliberately chunk artifacts into GitHub release assets — the productized aitherkvcache mirror lane.
+- [awkit](https://aitherium.github.io/awkit/) — Render an agent panel from a tool result — one component, any React app.
+
+## Where it lives
+
+- Repo: https://github.com/Aitherium/awasp
+- Docs: https://aitherium.github.io/awasp/
+- Manifest (keys + the one-line adoption story): https://aitherium.github.io/awasp/aither-manifest.json
+
+This repository is mirrored from the AitherOS monorepo by `.github/workflows/sync-awasp.yml`; hand edits made here are overwritten on the next sync — change the source instead.
+
+Everything Aitherium, in one file for agents: https://aitherium.com/llms.txt
