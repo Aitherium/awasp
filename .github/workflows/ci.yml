@@ -33,16 +33,21 @@ jobs:
           # 22, not 20: `node --test "glob"` only globs on >=21 -- on 20 the
           # pattern is a literal filename and every suite "Could not find".
           node-version: 22
-      - name: build sibling @aitherium/bead-space & @aitherium/awkit
+      - name: build sibling @aitherium/bead-space
+        working-directory: awbeads
         shell: bash
         run: |
-          npm --prefix awbeads install
-          npm --prefix awbeads run build
-          npm --prefix awkit pkg set "dependencies.@aitherium/bead-space=file:../awbeads"
-          npm --prefix awkit install
-          git -C awkit checkout -- package.json
-          npm --prefix awkit run build
-          node -e 'const fs=require("fs"),p=JSON.parse(fs.readFileSync("awkit/package.json","utf8")); p.main=p.publishConfig.main; p.types=p.publishConfig.types; p.exports=p.publishConfig.exports; fs.writeFileSync("awkit/package.json", JSON.stringify(p,null,2)+"\n")'
+          npm install
+          npm run build
+      - name: build sibling @aitherium/awkit
+        working-directory: awkit
+        shell: bash
+        run: |
+          npm pkg set "dependencies.@aitherium/bead-space=file:../awbeads"
+          npm install
+          git checkout -- package.json
+          npm run build
+          node -e 'const fs=require("fs"),p=JSON.parse(fs.readFileSync("package.json","utf8")); p.main=p.publishConfig.main; p.types=p.publishConfig.types; p.exports=p.publishConfig.exports; fs.writeFileSync("package.json", JSON.stringify(p,null,2)+"\n")'
       - name: install
         working-directory: awasp
         shell: bash
