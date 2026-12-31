@@ -69,3 +69,16 @@ test('no source file defines a streaming constant of its own', () => {
     );
   }
 });
+
+test('built dist/index.js re-exports the wasp contract cleanly when peer is present', async (t) => {
+  const distEntry = path.join(pkgRoot, 'dist', 'index.js');
+  const peerPkg = path.join(pkgRoot, 'node_modules', '@aitherium', 'awkit', 'package.json');
+  if (!fs.existsSync(distEntry) || !fs.existsSync(peerPkg)) {
+    t.skip('dist/ or optional peer @aitherium/awkit not staged');
+    return;
+  }
+  const mod = await import(distEntry);
+  for (const name of ['openWaspSource', 'uploadStreaming', 'fetchWaspManifest', 'deviceBudget']) {
+    assert.equal(typeof mod[name], 'function', `expected ${name} to be re-exported from @aitherium/awkit`);
+  }
+});
