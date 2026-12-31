@@ -14,7 +14,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const pkgRoot = path.join(here, '..');
@@ -77,7 +77,7 @@ test('built dist/index.js re-exports the wasp contract cleanly when peer is pres
     t.skip('dist/ or optional peer @aitherium/awkit not staged');
     return;
   }
-  const mod = await import(pathToFileURL(distEntry).href);
+  const mod = await import(distEntry);
   for (const name of ['openWaspSource', 'uploadStreaming', 'fetchWaspManifest', 'deviceBudget']) {
     assert.equal(typeof mod[name], 'function', `expected ${name} to be re-exported from @aitherium/awkit`);
   }
