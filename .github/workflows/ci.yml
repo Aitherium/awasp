@@ -18,19 +18,40 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: awasp
+      - uses: actions/checkout@v4
+        with:
+          repository: Aitherium/awbeads
+          path: awbeads
+      - uses: actions/checkout@v4
+        with:
+          repository: Aitherium/awkit
+          path: awkit
       - uses: actions/setup-node@v4
         with:
           # 22, not 20: `node --test "glob"` only globs on >=21 -- on 20 the
           # pattern is a literal filename and every suite "Could not find".
           node-version: 22
+      - name: build sibling @aitherium/bead-space & @aitherium/awkit
+        run: |
+          npm --prefix awbeads install
+          npm --prefix awbeads run build
+          npm --prefix awkit pkg set "dependencies.@aitherium/bead-space=file:../awbeads"
+          npm --prefix awkit install
+          git -C awkit checkout -- package.json
+          npm --prefix awkit run build
+          node -e "const fs=require('fs'),p=JSON.parse(fs.readFileSync('awkit/package.json','utf8')); p.main=p.publishConfig.main; p.types=p.publishConfig.types; p.exports=p.publishConfig.exports; fs.writeFileSync('awkit/package.json', JSON.stringify(p,null,2)+'\n')"
       - name: install
-        run: npm install
+        working-directory: awasp
+        run: |
+          npm pkg set "devDependencies.@aitherium/awkit=file:../awkit"
+          npm install --legacy-peer-deps
+          git checkout -- package.json
       - name: build
+        working-directory: awasp
         run: npm run build --if-present
       - name: tests
-        # Gated on shipped test FILES matching what runners actually execute:
-        # awsh's mirror ships a test/ dir but not the *.test.ts files its own
-        # `npm test` globs, so a bare directory gate still runs a command that
-        # can only fail.
-        if: ${{ hashFiles('test/**/*.test.*', 'tests/**/*.test.*') != '' }}
+        working-directory: awasp
+        if: ${{ hashFiles('awasp/test/**/*.test.*', 'awasp/tests/**/*.test.*') != '' }}
         run: npm test
